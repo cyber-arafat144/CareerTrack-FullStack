@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './App.css';
 
-const API_URL = 'http://localhost:8080/api/applications';
+const API_URL = 'https://careertrack-backend-1djy.onrender.com/api/applications';
 
 function App() {
   const [applications, setApplications] = useState([]);
