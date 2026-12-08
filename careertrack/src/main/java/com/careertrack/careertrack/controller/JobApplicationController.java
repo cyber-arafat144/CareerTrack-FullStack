@@ -1,64 +1,50 @@
 package com.careertrack.careertrack.controller;
 
+import com.careertrack.careertrack.model.ApplicationStatus;
+import com.careertrack.careertrack.model.Company;
 import com.careertrack.careertrack.model.JobApplication;
+import com.careertrack.careertrack.repository.CompanyRepository;
 import com.careertrack.careertrack.service.JobApplicationService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/applications")
-@CrossOrigin(origins = "*") // React ফ্রন্টএন্ডের সাথে কানেক্ট করার অনুমতি দেয়
+@CrossOrigin(origins = "*")
 public class JobApplicationController {
 
     private final JobApplicationService service;
+    private final CompanyRepository companyRepo;
 
-    public JobApplicationController(JobApplicationService service) {
+    public JobApplicationController(JobApplicationService service, CompanyRepository companyRepo) {
         this.service = service;
+        this.companyRepo = companyRepo;
     }
 
-    // ১. নতুন Job Application যোগ করা (POST)
-    @PostMapping
-    public ResponseEntity<JobApplication> createApplication(@RequestBody JobApplication application) {
-        return new ResponseEntity<>(service.createApplication(application), HttpStatus.CREATED);
+    @GetMapping("/user/{userId}")
+    public List<JobApplication> getByUser(@PathVariable Long userId) {
+        return service.getUserApplications(userId);
     }
 
-    // ২. সব Job Application দেখা (GET)
-    @GetMapping
-    public ResponseEntity<List<JobApplication>> getAllApplications() {
-        return ResponseEntity.ok(service.getAllApplications());
+    @PostMapping("/user/{userId}")
+    public JobApplication create(@PathVariable Long userId, @RequestBody Map<String, Object> payload) {
+        return service.createApplication(userId, payload);
     }
 
-    // ৩. নির্দিষ্ট ID দিয়ে একটি Application দেখা (GET)
-    @GetMapping("/{id}")
-    public ResponseEntity<JobApplication> getApplicationById(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getApplicationById(id));
+    @PatchMapping("/{id}/status")
+    public JobApplication updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        ApplicationStatus status = ApplicationStatus.valueOf(body.get("status"));
+        return service.updateStatus(id, status, body.get("interviewDateTime"));
     }
 
-    // ৪. তথ্য আপডেট করা (PUT)
-    @PutMapping("/{id}")
-    public ResponseEntity<JobApplication> updateApplication(@PathVariable Long id, @RequestBody JobApplication application) {
-        return ResponseEntity.ok(service.updateApplication(id, application));
-    }
-
-    // ৫. ডিলিট করা (DELETE)
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteApplication(@PathVariable Long id) {
+    public void delete(@PathVariable Long id) {
         service.deleteApplication(id);
-        return ResponseEntity.ok("Application deleted successfully!");
     }
 
-    // ৬. Status দিয়ে ফিল্টার করা (GET)
-    @GetMapping("/status/{status}")
-    public ResponseEntity<List<JobApplication>> getByStatus(@PathVariable String status) {
-        return ResponseEntity.ok(service.getApplicationsByStatus(status));
-    }
-
-    // ৭. Company Name দিয়ে সার্চ করা (GET)
-    @GetMapping("/search")
-    public ResponseEntity<List<JobApplication>> searchByCompany(@RequestParam String company) {
-        return ResponseEntity.ok(service.searchByCompany(company));
+    @GetMapping("/companies")
+    public List<Company> getAllCompanies() {
+        return companyRepo.findAll();
     }
 }
