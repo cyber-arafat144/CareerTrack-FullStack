@@ -342,16 +342,27 @@ function App() {
       </div>
 
       {/* Company Management Directory */}
-      <div className="card-glass">
-        <h3 style={{ marginTop: 0 }}>Managed Companies Directory ({companies.length})</h3>
+{(() => {
+  const myCompanies = Array.from(
+    new Map(applications.filter(a => a.company).map(a => [a.company.id, a.company])).values()
+  );
+  return (
+    <div className="card-glass">
+      <h3 style={{ marginTop: 0 }}>Managed Companies Directory ({myCompanies.length})</h3>
+      {myCompanies.length === 0 ? (
+        <p style={{ color: '#94a3b8', margin: 0, fontSize: '0.9rem' }}>No companies added yet.</p>
+      ) : (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-          {companies.map(c => (
+          {myCompanies.map(c => (
             <div key={c.id} style={{ background: '#1e293b', border: '1px solid rgba(255,255,255,0.08)', padding: '0.6rem 1rem', borderRadius: '10px' }}>
               <strong>{c.name}</strong> {c.location && <span style={{ color: '#94a3b8', fontSize: '0.85rem' }}>• {c.location}</span>}
             </div>
           ))}
         </div>
+      )}
       </div>
+      );
+    })()}
     </div>
   );
 }
